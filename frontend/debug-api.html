@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API调试工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+        
+        .section h2 {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: #409EFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        
+        button:hover {
+            background: #66b1ff;
+        }
+        
+        button.danger {
+            background: #F56C6C;
+        }
+        
+        button.danger:hover {
+            background: #f78989;
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .success {
+            border-color: #67C23A;
+            background: #f0f9ff;
+        }
+        
+        .error {
+            border-color: #F56C6C;
+            background: #fef0f0;
+        }
+        
+        .info {
+            padding: 10px;
+            background: #e6f7ff;
+            border-left: 3px solid #1890ff;
+            margin-bottom: 15px;
+        }
+        
+        .token-display {
+            word-break: break-all;
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 360环评系统 - API调试工具</h1>
+        
+        <div class="info">
+            <strong>使用说明：</strong>
+            <ol style="margin-left: 20px; margin-top: 10px;">
+                <li>先在"登录"部分获取Token</li>
+                <li>Token会自动保存并用于后续请求</li>
+                <li>测试各个API接口</li>
+                <li>查看请求和响应详情</li>
+            </ol>
+        </div>
+        
+        <!-- 登录 -->
+        <div class="section">
+            <h2>1. 登录</h2>
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="username" value="admin" />
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="password" value="admin123" />
+            </div>
+            <button onclick="login()">登录</button>
+            <div id="loginResult" class="result" style="display:none;"></div>
+            <div id="tokenDisplay" class="token-display" style="display:none;">
+                <strong>当前Token:</strong><br>
+                <span id="currentToken"></span>
+            </div>
+        </div>
+        
+        <!-- 获取评估周期 -->
+        <div class="section">
+            <h2>2. 获取评估周期列表</h2>
+            <button onclick="getCycles()">获取周期列表</button>
+            <div id="cyclesResult" class="result" style="display:none;"></div>
+        </div>
+        
+        <!-- 创建评估周期 -->
+        <div class="section">
+            <h2>3. 创建评估周期</h2>
+            <div class="form-group">
+                <label>周期名称</label>
+                <input type="text" id="cycleName" value="2024年度评估" />
+            </div>
+            <div class="form-group">
+                <label>描述</label>
+                <input type="text" id="cycleDesc" value="2024年度绩效评估周期" />
+            </div>
+            <div class="form-group">
+                <label>开始日期</label>
+                <input type="date" id="startDate" value="2024-01-01" />
+            </div>
+            <div class="form-group">
+                <label>结束日期</label>
+                <input type="date" id="endDate" value="2024-12-31" />
+            </div>
+            <button onclick="createCycle()">创建周期</button>
+            <div id="createCycleResult" class="result" style="display:none;"></div>
+        </div>
+        
+        <!-- 获取问卷 -->
+        <div class="section">
+            <h2>4. 获取问卷列表</h2>
+            <button onclick="getQuestionnaires()">获取问卷列表</button>
+            <div id="questionnairesResult" class="result" style="display:none;"></div>
+        </div>
+        
+        <!-- 创建问卷 -->
+        <div class="section">
+            <h2>5. 创建问卷</h2>
+            <div class="form-group">
+                <label>问卷名称</label>
+                <input type="text" id="questionnaireName" value="领导力评估问卷" />
+            </div>
+            <div class="form-group">
+                <label>描述</label>
+                <input type="text" id="questionnaireDesc" value="评估领导力和管理能力" />
+            </div>
+            <div class="form-group">
+                <label>关联周期ID（从上面的周期列表中复制）</label>
+                <input type="text" id="questionnaireCycleId" placeholder="粘贴周期ID" />
+            </div>
+            <button onclick="createQuestionnaire()">创建问卷</button>
+            <div id="createQuestionnaireResult" class="result" style="display:none;"></div>
+        </div>
+        
+        <!-- 测试所有接口 -->
+        <div class="section">
+            <h2>6. 完整流程测试</h2>
+            <button onclick="testFullFlow()">运行完整测试</button>
+            <div id="fullTestResult" class="result" style="display:none;"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        let token = localStorage.getItem('debug_token') || '';
+        
+        if (token) {
+            document.getElementById('tokenDisplay').style.display = 'block';
+            document.getElementById('currentToken').textContent = token.substring(0, 50) + '...';
+        }
+        
+        function showResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'result ' + (isError ? 'error' : 'success');
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+        
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    token = data.token;
+                    localStorage.setItem('debug_token', token);
+                    document.getElementById('tokenDisplay').style.display = 'block';
+                    document.getElementById('currentToken').textContent = token.substring(0, 50) + '...';
+                    showResult('loginResult', { 
+                        success: true, 
+                        message: '登录成功',
+                        username: data.username,
+                        role: data.role,
+                        token: token.substring(0, 50) + '...'
+                    });
+                } else {
+                    showResult('loginResult', data, true);
+                }
+            } catch (error) {
+                showResult('loginResult', { error: error.message }, true);
+            }
+        }
+        
+        async function getCycles() {
+            if (!token) {
+                alert('请先登录');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/cycles`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                showResult('cyclesResult', data, !response.ok);
+            } catch (error) {
+                showResult('cyclesResult', { error: error.message }, true);
+            }
+        }
+        
+        async function createCycle() {
+            if (!token) {
+                alert('请先登录');
+                return;
+            }
+            
+            const data = {
+                name: document.getElementById('cycleName').value,
+                description: document.getElementById('cycleDesc').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/cycles`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                showResult('createCycleResult', result, !response.ok);
+                
+                if (response.ok) {
+                    document.getElementById('questionnaireCycleId').value = result.id;
+                }
+            } catch (error) {
+                showResult('createCycleResult', { error: error.message }, true);
+            }
+        }
+        
+        async function getQuestionnaires() {
+            if (!token) {
+                alert('请先登录');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/questionnaires`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                showResult('questionnairesResult', data, !response.ok);
+            } catch (error) {
+                showResult('questionnairesResult', { error: error.message }, true);
+            }
+        }
+        
+        async function createQuestionnaire() {
+            if (!token) {
+                alert('请先登录');
+                return;
+            }
+            
+            const cycleId = document.getElementById('questionnaireCycleId').value;
+            if (!cycleId) {
+                alert('请先创建评估周期或输入周期ID');
+                return;
+            }
+            
+            const data = {
+                name: document.getElementById('questionnaireName').value,
+                description: document.getElementById('questionnaireDesc').value,
+                cycleId: cycleId
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/questionnaires`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                showResult('createQuestionnaireResult', result, !response.ok);
+            } catch (error) {
+                showResult('createQuestionnaireResult', { error: error.message }, true);
+            }
+        }
+        
+        async function testFullFlow() {
+            const resultDiv = document.getElementById('fullTestResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            let log = '开始完整流程测试...\n\n';
+            
+            function addLog(message) {
+                log += message + '\n';
+                resultDiv.textContent = log;
+            }
+            
+            try {
+                // 1. 登录
+                addLog('1. 测试登录...');
+                const loginRes = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: 'admin', password: 'admin123' })
+                });
+                const loginData = await loginRes.json();
+                
+                if (!loginRes.ok) {
+                    addLog('❌ 登录失败: ' + JSON.stringify(loginData));
+                    return;
+                }
+                
+                token = loginData.token;
+                addLog('✓ 登录成功');
+                addLog('  Token: ' + token.substring(0, 30) + '...\n');
+                
+                // 2. 创建周期
+                addLog('2. 创建评估周期...');
+                const cycleRes = await fetch(`${API_BASE}/admin/cycles`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        name: '测试周期-' + Date.now(),
+                        description: '自动测试创建',
+                        startDate: '2024-01-01',
+                        endDate: '2024-12-31'
+                    })
+                });
+                const cycleData = await cycleRes.json();
+                
+                if (!cycleRes.ok) {
+                    addLog('❌ 创建周期失败: ' + JSON.stringify(cycleData));
+                    return;
+                }
+                
+                addLog('✓ 创建周期成功');
+                addLog('  Cycle ID: ' + cycleData.id + '\n');
+                
+                // 3. 获取周期列表
+                addLog('3. 获取周期列表...');
+                const cyclesRes = await fetch(`${API_BASE}/admin/cycles`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const cyclesData = await cyclesRes.json();
+                
+                if (!cyclesRes.ok) {
+                    addLog('❌ 获取周期列表失败: ' + JSON.stringify(cyclesData));
+                    return;
+                }
+                
+                addLog('✓ 获取周期列表成功');
+                addLog('  共 ' + cyclesData.length + ' 个周期\n');
+                
+                // 4. 创建问卷
+                addLog('4. 创建问卷...');
+                const questionnaireRes = await fetch(`${API_BASE}/admin/questionnaires`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        name: '测试问卷-' + Date.now(),
+                        description: '自动测试创建',
+                        cycleId: cycleData.id
+                    })
+                });
+                const questionnaireData = await questionnaireRes.json();
+                
+                if (!questionnaireRes.ok) {
+                    addLog('❌ 创建问卷失败: ' + JSON.stringify(questionnaireData));
+                    return;
+                }
+                
+                addLog('✓ 创建问卷成功');
+                addLog('  Questionnaire ID: ' + questionnaireData.id + '\n');
+                
+                // 5. 获取问卷列表
+                addLog('5. 获取问卷列表...');
+                const questionnairesRes = await fetch(`${API_BASE}/admin/questionnaires`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const questionnairesData = await questionnairesRes.json();
+                
+                if (!questionnairesRes.ok) {
+                    addLog('❌ 获取问卷列表失败: ' + JSON.stringify(questionnairesData));
+                    return;
+                }
+                
+                addLog('✓ 获取问卷列表成功');
+                addLog('  共 ' + questionnairesData.length + ' 个问卷\n');
+                
+                addLog('\n========================================');
+                addLog('✅ 所有测试通过！');
+                addLog('========================================');
+                
+                resultDiv.className = 'result success';
+                
+            } catch (error) {
+                addLog('\n❌ 测试失败: ' + error.message);
+                resultDiv.className = 'result error';
+            }
+        }
+    </script>
+</body>
+</html>

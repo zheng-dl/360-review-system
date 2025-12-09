@@ -1,0 +1,89 @@
+:root {
+  /* Brand Colors - Buffalo Premium */
+  --buffalo-gold: #C5974C;
+  --buffalo-gold-light: #E0B66B;
+  --buffalo-gold-dark: #A67C38;
+  --buffalo-black: #1A1A1A;
+  --buffalo-black-light: #2C2C2C;
+  --buffalo-grey: #606266;
+  --buffalo-text-primary: #303133;
+  --buffalo-bg: #F5F7FA;
+  --buffalo-white: #FFFFFF;
+
+  /* Spacing & Layout */
+  --border-radius-base: 8px;
+  --border-radius-large: 12px;
+  --sidebar-width: 220px;
+
+  /* Shadows - Layered Depth */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-gold: 0 4px 14px rgba(197, 151, 76, 0.3);
+
+  /* Element Plus Overrides */
+  --el-color-primary: var(--buffalo-gold);
+  --el-color-primary-light-3: var(--buffalo-gold-light);
+  --el-color-primary-dark-2: var(--buffalo-gold-dark);
+  --el-menu-bg-color: var(--buffalo-black) !important;
+  --el-menu-text-color: rgba(255, 255, 255, 0.7) !important;
+  --el-menu-active-color: #ffffff !important;
+  --el-menu-hover-bg-color: var(--buffalo-black-light) !important;
+  --el-bg-color-page: var(--buffalo-bg);
+}
+
+body {
+  font-family: 'Inter', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--buffalo-bg);
+  color: var(--buffalo-text-primary);
+  margin: 0;
+}
+
+/* Global Transition */
+* {
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Premium Button Styling */
+.el-button--primary {
+  --el-button-bg-color: var(--buffalo-gold);
+  --el-button-border-color: var(--buffalo-gold);
+  --el-button-hover-bg-color: var(--buffalo-gold-light);
+  --el-button-hover-border-color: var(--buffalo-gold-light);
+  --el-button-active-bg-color: var(--buffalo-gold-dark);
+  border-radius: 6px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+}
+
+.el-button--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-gold);
+}
+
+/* Card Styling */
+.el-card {
+  border: none !important;
+  border-radius: var(--border-radius-large) !important;
+  box-shadow: var(--shadow-sm) !important;
+  overflow: hidden;
+}
+
+.el-card:hover {
+  box-shadow: var(--shadow-md) !important;
+}
+
+/* Table Styling */
+.el-table {
+  --el-table-header-bg-color: #FAFAFA;
+  --el-table-header-text-color: var(--buffalo-text-primary);
+  border-radius: var(--border-radius-base);
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  background-color: #FAFAFA !important;
+}
